@@ -116,13 +116,18 @@
                             Tinggi Badan <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
-                            <input type="number" step="0.5" id="tinggi_badan" name="tinggi_badan" min="100" max="230" placeholder="Contoh: 165" required inputmode="decimal"
+                            <input type="number" step="0.5" id="tinggi_badan" name="tinggi_badan" min="55" max="230" placeholder="Contoh: 165" required inputmode="decimal"
+                                   aria-describedby="tinggiWarning"
                                    class="w-full pl-3 pr-12 py-2.5 text-sm min-h-[44px] border border-stone-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition bg-white text-stone-900 placeholder:text-stone-400"
                                    oninput="hitungIMT()" onwheel="this.blur()">
                             <span class="absolute inset-y-1.5 right-1.5 px-2.5 flex items-center bg-stone-100 text-stone-500 text-xs font-medium rounded pointer-events-none select-none">
                                 cm
                             </span>
                         </div>
+                        <p id="tinggiWarning" class="hidden text-xs text-red-600 mt-1.5 flex items-center gap-1" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Tinggi badan minimal 55 cm.</span>
+                        </p>
                     </div>
                 </div>
 
@@ -293,12 +298,27 @@
     // Fungsi Hitung IMT & Kategori
     function hitungIMT() {
         const bbInput = document.getElementById('berat_badan').value.trim();
-        const tbInput = document.getElementById('tinggi_badan').value.trim();
+        const tbEl = document.getElementById('tinggi_badan');
+        const tbInput = tbEl.value.trim();
+        const tbWarning = document.getElementById('tinggiWarning');
         const usiaInput = document.getElementById('usia').value.trim();
 
         const usia = parseInt(usiaInput) || 0;
         const bb = parseFloat(bbInput) || 0;
         const tb = parseFloat(tbInput) || 0;
+
+        // Validasi tinggi badan minimal 55 cm
+        if (tbInput !== '' && tb < 55) {
+            tbWarning.classList.remove('hidden');
+            tbEl.classList.remove('border-stone-300', 'focus:ring-sky-500', 'focus:border-sky-500');
+            tbEl.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+            tbEl.setCustomValidity('Tinggi badan minimal 55 cm.');
+        } else {
+            tbWarning.classList.add('hidden');
+            tbEl.classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+            tbEl.classList.add('border-stone-300', 'focus:ring-sky-500', 'focus:border-sky-500');
+            tbEl.setCustomValidity('');
+        }
 
         // Label Kelompok Usia
         let ageGroup = '-';
@@ -356,6 +376,11 @@
 
         if (!usia || !bb || !tb) {
             alert('Mohon isi usia pasien, berat badan, dan tinggi badan terlebih dahulu.');
+            return;
+        }
+        if (tb < 55) {
+            hitungIMT();
+            document.getElementById('tinggi_badan').reportValidity();
             return;
         }
 

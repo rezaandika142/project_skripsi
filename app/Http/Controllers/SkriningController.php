@@ -32,7 +32,7 @@ class SkriningController extends Controller
             'usia'             => 'required|numeric|min:18|max:120',
             'jenis_kelamin'    => 'required|in:L,P',
             'berat_badan'      => 'required|numeric|min:25|max:250',
-            'tinggi_badan'     => 'required|numeric|min:100|max:230',
+            'tinggi_badan'     => 'required|numeric|min:55|max:230',
             'bmi'              => 'required|numeric',
             'status_hipertensi'=> 'required|string',
             'probabilitas'     => 'required|numeric',
