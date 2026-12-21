@@ -236,19 +236,6 @@
                     </div>
                 </div>
 
-                <!-- Rincian 18 Fitur Model (collapsed) -->
-                <div class="bg-white rounded-xl border border-stone-200 p-4">
-                    <details class="text-xs text-stone-600 cursor-pointer">
-                        <summary class="font-medium text-stone-600 hover:text-sky-600 select-none py-1">
-                            <i class="fa-solid fa-circle-info mr-1.5 text-sky-500"></i>
-                            Rincian 18 Fitur Model (Calculated Behind the Scenes)
-                        </summary>
-                        <div class="mt-3 pt-3 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono" id="featureDebugList">
-                            {{-- Diisi via JS --}}
-                        </div>
-                    </details>
-                </div>
-
             </div>
         </div>
 
@@ -432,20 +419,6 @@
                 f_BMI_NORMAL, f_BMI_OBESE1, f_BMI_OBESE2, f_BMI_OVER, f_BMI_UNDER
             ]);
 
-            // Debug list fitur di UI
-            renderDebugList({
-                'USIA (Scaled)': f_USIA.toFixed(4),
-                'BB (Scaled)': f_BB.toFixed(4),
-                'TB (Scaled)': f_TB.toFixed(4),
-                'BMI (Scaled)': f_BMI.toFixed(4),
-                'WT_HT Ratio': f_WT_HT.toFixed(4),
-                'BSA (m2)': f_BSA.toFixed(4),
-                'Risk Score': f_RISK.toFixed(4),
-                'Gender': jk === 'L' ? 'Laki-laki' : 'Perempuan',
-                'Kelompok Usia': usia > 60 ? '>60' : (usia >= 46 ? '46-60' : (usia >= 31 ? '31-45' : '18-30')),
-                'Kategori BMI': bmi >= 30 ? 'Obese II' : (bmi >= 25 ? 'Obese I' : (bmi >= 23 ? 'Overweight' : (bmi >= 18.5 ? 'Normal' : 'Underweight')))
-            });
-
             // 2. Eksekusi Inferensi ONNX
             const tensor = new ort.Tensor('float32', inputVector, [1, 18]);
             const results = await ortSession.run({ float_input: tensor });
@@ -622,17 +595,6 @@
         }
 
         window.open(targetUrl, '_blank');
-    }
-
-    function renderDebugList(obj) {
-        const box = document.getElementById('featureDebugList');
-        box.innerHTML = '';
-        for (const [k, v] of Object.entries(obj)) {
-            const row = document.createElement('div');
-            row.className = 'flex justify-between py-0.5 border-b border-stone-100';
-            row.innerHTML = `<span class="text-stone-500">${k}:</span><span class="font-bold text-stone-800">${v}</span>`;
-            box.appendChild(row);
-        }
     }
 </script>
 @endpush
