@@ -119,12 +119,24 @@
                     <span>Hasil Evaluasi Sistem Pendukung Keputusan (CDSS)</span>
                 </h3>
 
-                <div class="p-3 rounded-lg border {{ $prediction->status_hipertensi == 'RISIKO TINGGI' ? 'bg-red-50 border-red-200 text-red-950' : 'bg-emerald-50 border-emerald-200 text-emerald-950' }}">
+                @php
+                    $statusBoxClass = match($prediction->status_hipertensi) {
+                        'RISIKO TINGGI' => 'bg-red-50 border-red-200 text-red-950',
+                        'WASPADA'       => 'bg-amber-50 border-amber-200 text-amber-950',
+                        default         => 'bg-emerald-50 border-emerald-200 text-emerald-950',
+                    };
+                    $statusLabel = match($prediction->status_hipertensi) {
+                        'RISIKO TINGGI' => 'TERDETEKSI RISIKO TINGGI HIPERTENSI',
+                        'WASPADA'       => 'WASPADA (RISIKO SEDANG)',
+                        default         => 'NORMOTENSI (RISIKO RENDAH)',
+                    };
+                @endphp
+                <div class="p-3 rounded-lg border {{ $statusBoxClass }}">
                     <div class="flex items-center justify-between">
                         <div>
                             <div class="text-[10px] font-medium text-stone-500">Status Klasifikasi Risiko</div>
                             <div class="text-sm font-bold mt-0.5">
-                                {{ $prediction->status_hipertensi == 'RISIKO TINGGI' ? 'TERDETEKSI RISIKO TINGGI HIPERTENSI' : 'NORMOTENSI (RISIKO RENDAH)' }}
+                                {{ $statusLabel }}
                             </div>
                         </div>
                         <div class="text-right">
@@ -154,11 +166,15 @@
                 </h3>
                 @if($prediction->status_hipertensi == 'RISIKO TINGGI')
                     <p class="text-stone-700 leading-relaxed">
-                        Pasien memiliki probabilitas prediksi melampaui ambang batas 81.5% yang mengindikasikan risiko tinggi kejadian hipertensi esensial. Disarankan untuk segera dilakukan konfirmasi tekanan darah klinis menggunakan sfigmomanometer standar oleh dokter jaga / dokter spesialis penyakit dalam, pemeriksaan laboratorium lanjutan (fungsi ginjal dan profil lipid), serta konseling gaya hidup rendah garam.
+                        Pasien memiliki skor probabilitas prediksi mencapai atau melampaui ambang batas 81.5% yang mengindikasikan risiko tinggi kejadian hipertensi. Disarankan untuk segera dilakukan konfirmasi tekanan darah klinis menggunakan sfigmomanometer standar oleh dokter jaga / dokter spesialis penyakit dalam, pemeriksaan laboratorium lanjutan (fungsi ginjal dan profil lipid), serta konseling gaya hidup rendah garam.
+                    </p>
+                @elseif($prediction->status_hipertensi == 'WASPADA')
+                    <p class="text-stone-700 leading-relaxed">
+                        Pasien berada pada zona waspada (50.0% hingga di bawah 81.5%) yang menunjukkan adanya sinyal faktor risiko fisik moderat. Dianjurkan melakukan pemeriksaan tekanan darah fisik secara berkala di fasilitas kesehatan tingkat pertama (Posbindu atau Puskesmas), membatasi konsumsi garam, menjaga berat badan ideal, serta melakukan skrining ulang secara rutin.
                     </p>
                 @else
                     <p class="text-stone-700 leading-relaxed">
-                        Hasil evaluasi menunjukkan parameter fisik berada dalam rentang normotensi (risiko rendah). Dianjurkan untuk mempertahankan indeks massa tubuh normal melalui diet seimbang, olahraga teratur minimal 150 menit per minggu, dan melakukan kontrol skrining ulang secara periodik.
+                        Hasil evaluasi menunjukkan parameter fisik berada dalam rentang risiko rendah (&lt; 50.0%). Dianjurkan untuk mempertahankan indeks massa tubuh normal melalui diet seimbang, olahraga teratur minimal 150 menit per minggu, dan melakukan kontrol skrining ulang secara periodik.
                     </p>
                 @endif
             </div>

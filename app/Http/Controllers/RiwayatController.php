@@ -16,7 +16,7 @@ class RiwayatController extends Controller
             $query->where('nama_pengguna', 'like', "%{$search}%");
         }
 
-        if ($request->filled('status') && in_array($request->status, ['RISIKO TINGGI', 'NORMOTENSI'])) {
+        if ($request->filled('status') && in_array($request->status, ['RISIKO TINGGI', 'WASPADA', 'NORMOTENSI'])) {
             $query->where('status_hipertensi', $request->status);
         }
 

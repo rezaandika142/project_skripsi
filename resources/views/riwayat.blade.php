@@ -48,6 +48,7 @@
                 <select name="status" class="w-full px-3 py-2.5 text-sm min-h-[44px] border border-stone-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition bg-white text-stone-800">
                     <option value="">Semua Status</option>
                     <option value="RISIKO TINGGI" {{ request('status') == 'RISIKO TINGGI' ? 'selected' : '' }}>Risiko Tinggi</option>
+                    <option value="WASPADA" {{ request('status') == 'WASPADA' ? 'selected' : '' }}>Waspada</option>
                     <option value="NORMOTENSI" {{ request('status') == 'NORMOTENSI' ? 'selected' : '' }}>Normotensi</option>
                 </select>
             </div>
@@ -97,6 +98,10 @@
                         @if($item->status_hipertensi == 'RISIKO TINGGI')
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 border border-red-200 whitespace-nowrap">
                                 <i class="fa-solid fa-triangle-exclamation mr-1"></i> Risiko Tinggi
+                            </span>
+                        @elseif($item->status_hipertensi == 'WASPADA')
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 whitespace-nowrap">
+                                <i class="fa-solid fa-circle-exclamation mr-1"></i> Waspada
                             </span>
                         @else
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
@@ -182,6 +187,10 @@
                                 @if($item->status_hipertensi == 'RISIKO TINGGI')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
                                         <i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-600"></i> Risiko Tinggi
+                                    </span>
+                                @elseif($item->status_hipertensi == 'WASPADA')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                        <i class="fa-solid fa-circle-exclamation mr-1.5 text-amber-700"></i> Waspada
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">

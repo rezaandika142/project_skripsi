@@ -13,7 +13,7 @@
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">Skrining Deteksi Dini Risiko Hipertensi</h1>
             <p class="text-sm text-stone-500 mt-1.5 max-w-2xl leading-relaxed">
-                Evaluasi faktor risiko fisik menggunakan model <strong class="text-stone-700">ExtraTrees Classifier</strong> dengan ambang batas <strong class="text-stone-700">81.5%</strong>. Isi form, klik analisis, lihat hasilnya.
+                Evaluasi faktor risiko fisik menggunakan model <strong class="text-stone-700">ExtraTrees Classifier</strong> dengan stratifikasi 3 zona risiko (Rendah &lt; 50%, Waspada 50% - 81.4%, Tinggi &ge; 81.5%). Isi form, klik analisis, lihat hasilnya.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
@@ -199,15 +199,24 @@
                         </div>
                         <div class="relative w-full bg-stone-200 rounded-full h-3 overflow-hidden">
                             <div id="progressBar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%;"></div>
+                            <!-- Batas zona waspada 50% -->
+                            <div class="absolute top-0 bottom-0 left-[50%] w-0.5 bg-amber-700/70 z-10" title="Batas Waspada: 50.0%"></div>
                             <!-- Garis threshold 81.5% -->
-                            <div class="absolute top-0 bottom-0 left-[81.5%] w-0.5 bg-stone-800 z-10" title="Threshold: 81.5%"></div>
+                            <div class="absolute top-0 bottom-0 left-[81.5%] w-0.5 bg-stone-900 z-10" title="Ambang Risiko Tinggi: 81.5%"></div>
                         </div>
-                        <div class="flex justify-between items-center text-[11px] text-stone-400">
-                            <span>0% (Normotensi)</span>
-                            <span class="font-medium text-stone-600">
-                                <i class="fa-solid fa-caret-up text-stone-700 mr-0.5"></i>Ambang: 81.5%
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-stone-600 pt-0.5">
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                Rendah (&lt; 50%)
                             </span>
-                            <span>100%</span>
+                            <span class="inline-flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                                Waspada (50% - &lt;81.5%)
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium text-stone-800">
+                                <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                                Tinggi (&ge; 81.5%)
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -261,7 +270,8 @@
         RISK_SCORE: 0.9685736
     };
 
-    // Ambang Batas Optimal (Tuning Threshold)
+    // Ambang Batas 3 Zona Risiko Klinis
+    const LOW_THRESHOLD = 0.50;
     const OPTIMAL_THRESHOLD = 0.815;
 
     // Inisialisasi ONNX Runtime Web saat halaman siap
@@ -435,8 +445,12 @@
             }
 
             const persenProb = (probHipertensi * 100).toFixed(1);
-            const isHighRisk = probHipertensi >= OPTIMAL_THRESHOLD;
-            const statusString = isHighRisk ? 'RISIKO TINGGI' : 'NORMOTENSI';
+            let statusString = 'NORMOTENSI';
+            if (probHipertensi >= OPTIMAL_THRESHOLD) {
+                statusString = 'RISIKO TINGGI';
+            } else if (probHipertensi >= LOW_THRESHOLD) {
+                statusString = 'WASPADA';
+            }
 
             // Simpan data skrining saat ini untuk keperluan cetak / download PDF
             lastScreeningData = {
@@ -452,7 +466,7 @@
 
             // 3. Tampilkan Hasil pada Antarmuka (UI)
             tampilkanHasilUI({
-                isHighRisk,
+                statusString,
                 persenProb,
                 probHipertensi,
                 nama,
@@ -498,19 +512,19 @@
         probText.innerText = data.persenProb + '%';
         progressBar.style.width = Math.min(data.persenProb, 100) + '%';
 
-        if (data.isHighRisk) {
+        if (data.statusString === 'RISIKO TINGGI') {
             statusCard.className = 'rounded-xl p-5 border shadow-sm transition-all bg-red-50 border-red-200 text-red-950';
-            badgeKategori.className = 'inline-block text-xs font-bold px-3 py-1 rounded-md mb-2 bg-red-600 text-white';
-            badgeKategori.innerText = 'PERHATIAN MEDIS';
+            badgeKategori.className = 'inline-block text-xs font-bold px-3 py-1 rounded-md mb-2 bg-red-700 text-white';
+            badgeKategori.innerText = 'ZONA RISIKO TINGGI';
             statusTitle.innerText = 'TERDETEKSI RISIKO TINGGI HIPERTENSI';
-            statusSubtitle.innerText = 'Berdasarkan evaluasi model, probabilitas risiko pasien (' + data.persenProb + '%) melampaui ambang batas klinis 81.5%.';
-            statusIconBox.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 bg-red-600 text-white';
+            statusSubtitle.innerText = 'Berdasarkan evaluasi model, skor probabilitas pasien (' + data.persenProb + '%) mencapai atau melampaui ambang batas prioritas 81.5%.';
+            statusIconBox.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 bg-red-700 text-white';
             statusIconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
             progressBar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-red-600';
 
             rekomendasiText.innerHTML = `
                 <div class="p-3 bg-red-50 rounded-lg border border-red-200 text-red-900 font-medium">
-                    <i class="fa-solid fa-circle-exclamation text-red-600 mr-1.5"></i>
+                    <i class="fa-solid fa-circle-exclamation text-red-700 mr-1.5"></i>
                     <strong>Peringatan Klinis:</strong> Segera lakukan konfirmasi tekanan darah menggunakan sfigmomanometer oleh tenaga medis di Poliklinik RSI Kendal.
                 </div>
                 <ul class="list-disc list-inside space-y-1 text-stone-700 pt-1">
@@ -520,19 +534,41 @@
                     <li>Cetak bukti skrining mandiri di bawah ini untuk dibawa saat konsultasi dokter.</li>
                 </ul>
             `;
+        } else if (data.statusString === 'WASPADA') {
+            statusCard.className = 'rounded-xl p-5 border shadow-sm transition-all bg-amber-50 border-amber-200 text-amber-950';
+            badgeKategori.className = 'inline-block text-xs font-bold px-3 py-1 rounded-md mb-2 bg-amber-700 text-white';
+            badgeKategori.innerText = 'ZONA WASPADA';
+            statusTitle.innerText = 'WASPADA (RISIKO SEDANG)';
+            statusSubtitle.innerText = 'Skor probabilitas pasien (' + data.persenProb + '%) berada pada rentang waspada (50.0% hingga di bawah 81.5%). Model menangkap faktor risiko fisik moderat.';
+            statusIconBox.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 bg-amber-700 text-white';
+            statusIconBox.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+            progressBar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-amber-600';
+
+            rekomendasiText.innerHTML = `
+                <div class="p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-950 font-medium">
+                    <i class="fa-solid fa-circle-exclamation text-amber-700 mr-1.5"></i>
+                    <strong>Anjuran Pemantauan:</strong> Lakukan pemeriksaan tekanan darah fisik secara berkala di fasilitas kesehatan tingkat pertama (Posbindu atau Puskesmas).
+                </div>
+                <ul class="list-disc list-inside space-y-1 text-stone-700 pt-1">
+                    <li>Perhatikan asupan garam harian serta kurangi makanan olahan dan tinggi natrium.</li>
+                    <li>Jaga berat badan menuju rentang ideal dan lakukan aktivitas fisik aerobik minimal 150 menit per minggu.</li>
+                    <li>Kelola stres, cukupi tidur 7 - 8 jam setiap malam, dan hindari rokok.</li>
+                    <li>Cetak hasil skrining ini jika ingin membawanya sebagai referensi pemeriksaan rutin.</li>
+                </ul>
+            `;
         } else {
             statusCard.className = 'rounded-xl p-5 border shadow-sm transition-all bg-emerald-50 border-emerald-200 text-emerald-950';
-            badgeKategori.className = 'inline-block text-xs font-bold px-3 py-1 rounded-md mb-2 bg-emerald-600 text-white';
-            badgeKategori.innerText = 'HASIL NORMAL';
+            badgeKategori.className = 'inline-block text-xs font-bold px-3 py-1 rounded-md mb-2 bg-emerald-700 text-white';
+            badgeKategori.innerText = 'ZONA RISIKO RENDAH';
             statusTitle.innerText = 'NORMOTENSI (RISIKO RENDAH)';
-            statusSubtitle.innerText = 'Probabilitas risiko pasien (' + data.persenProb + '%) berada di bawah ambang batas klinis 81.5%.';
-            statusIconBox.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 bg-emerald-600 text-white';
+            statusSubtitle.innerText = 'Skor probabilitas pasien (' + data.persenProb + '%) berada di bawah 50.0%.';
+            statusIconBox.className = 'w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0 bg-emerald-700 text-white';
             statusIconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
             progressBar.className = 'h-full rounded-full transition-all duration-700 ease-out bg-emerald-600';
 
             rekomendasiText.innerHTML = `
                 <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200 text-emerald-900 font-medium">
-                    <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>
+                    <i class="fa-solid fa-circle-check text-emerald-700 mr-1.5"></i>
                     <strong>Kondisi Baik:</strong> Parameter fisik menunjukkan risiko hipertensi rendah.
                 </div>
                 <ul class="list-disc list-inside space-y-1 text-stone-700 pt-1">

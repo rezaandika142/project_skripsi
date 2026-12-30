@@ -40,10 +40,10 @@
         Layout rationale (R-14): "Total Skrining" spans wider on desktop to reflect its primacy.
         Removed uniform-icon-bg pattern — each card now uses its signal color purposefully.
     --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="space-y-4">
 
-        <!-- Card 1: Total Skrining (anchor metric, spans 2 on lg) -->
-        <div class="col-span-2 lg:col-span-2 bg-white rounded-xl border border-stone-200 p-5 flex items-center justify-between gap-4">
+        <!-- Card 1: Total Skrining (anchor metric) -->
+        <div class="bg-white rounded-xl border border-stone-200 p-5 flex items-center justify-between gap-4">
             <div>
                 <div class="text-xs font-medium text-stone-500 mb-1">Total Pasien Terskrining</div>
                 <div class="text-3xl font-bold text-stone-900">{{ number_format($totalPredictions) }}</div>
@@ -56,34 +56,52 @@
             </div>
         </div>
 
-        <!-- Card 2: Risiko Tinggi -->
-        <div class="col-span-1 bg-white rounded-xl border border-stone-200 p-5 flex items-center justify-between gap-3">
-            <div>
-                <div class="text-xs font-medium text-stone-500 mb-1">Risiko Tinggi</div>
-                <div class="text-2xl font-bold text-red-600">{{ number_format($totalRisikoTinggi) }}</div>
-                @php
-                    $pctHT = $totalPredictions > 0 ? round(($totalRisikoTinggi / $totalPredictions) * 100, 1) : 23.4;
-                @endphp
-                <div class="text-[11px] text-stone-500 mt-1">
-                    <span class="font-semibold text-red-600">{{ $pctHT }}%</span> dari total
+        <!-- 3 Zona Risiko -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Risiko Tinggi -->
+            <div class="bg-white rounded-xl border border-stone-200 p-5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-medium text-stone-500 mb-1">Risiko Tinggi (&ge; 81.5%)</div>
+                    <div class="text-2xl font-bold text-red-700">{{ number_format($totalRisikoTinggi) }}</div>
+                    @php
+                        $pctHT = $totalPredictions > 0 ? round(($totalRisikoTinggi / $totalPredictions) * 100, 1) : 0;
+                    @endphp
+                    <div class="text-[11px] text-stone-500 mt-1">
+                        <span class="font-semibold text-red-700">{{ $pctHT }}%</span> dari total
+                    </div>
                 </div>
+                <i class="fa-solid fa-triangle-exclamation text-red-300 text-2xl flex-shrink-0"></i>
             </div>
-            <i class="fa-solid fa-triangle-exclamation text-red-300 text-2xl flex-shrink-0"></i>
-        </div>
 
-        <!-- Card 3: Normotensi -->
-        <div class="col-span-1 bg-white rounded-xl border border-stone-200 p-5 flex items-center justify-between gap-3">
-            <div>
-                <div class="text-xs font-medium text-stone-500 mb-1">Normotensi</div>
-                <div class="text-2xl font-bold text-emerald-600">{{ number_format($totalNormotensi) }}</div>
-                @php
-                    $pctNormo = $totalPredictions > 0 ? round(($totalNormotensi / $totalPredictions) * 100, 1) : 76.6;
-                @endphp
-                <div class="text-[11px] text-stone-500 mt-1">
-                    <span class="font-semibold text-emerald-600">{{ $pctNormo }}%</span> risiko rendah
+            <!-- Waspada -->
+            <div class="bg-white rounded-xl border border-stone-200 p-5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-medium text-stone-500 mb-1">Waspada (50% - &lt;81.5%)</div>
+                    <div class="text-2xl font-bold text-amber-700">{{ number_format($totalWaspada) }}</div>
+                    @php
+                        $pctWaspada = $totalPredictions > 0 ? round(($totalWaspada / $totalPredictions) * 100, 1) : 0;
+                    @endphp
+                    <div class="text-[11px] text-stone-500 mt-1">
+                        <span class="font-semibold text-amber-700">{{ $pctWaspada }}%</span> perlu pemantauan
+                    </div>
                 </div>
+                <i class="fa-solid fa-circle-exclamation text-amber-300 text-2xl flex-shrink-0"></i>
             </div>
-            <i class="fa-solid fa-circle-check text-emerald-300 text-2xl flex-shrink-0"></i>
+
+            <!-- Normotensi -->
+            <div class="bg-white rounded-xl border border-stone-200 p-5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-medium text-stone-500 mb-1">Normotensi (&lt; 50%)</div>
+                    <div class="text-2xl font-bold text-emerald-700">{{ number_format($totalNormotensi) }}</div>
+                    @php
+                        $pctNormo = $totalPredictions > 0 ? round(($totalNormotensi / $totalPredictions) * 100, 1) : 0;
+                    @endphp
+                    <div class="text-[11px] text-stone-500 mt-1">
+                        <span class="font-semibold text-emerald-700">{{ $pctNormo }}%</span> risiko rendah
+                    </div>
+                </div>
+                <i class="fa-solid fa-circle-check text-emerald-300 text-2xl flex-shrink-0"></i>
+            </div>
         </div>
 
     </div>
@@ -212,6 +230,10 @@
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 border border-red-200 whitespace-nowrap">
                                 <i class="fa-solid fa-triangle-exclamation mr-1"></i> Risiko Tinggi
                             </span>
+                        @elseif($item->status_hipertensi == 'WASPADA')
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 whitespace-nowrap">
+                                <i class="fa-solid fa-circle-exclamation mr-1"></i> Waspada
+                            </span>
                         @else
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
                                 <i class="fa-solid fa-circle-check mr-1"></i> Normotensi
@@ -275,6 +297,10 @@
                                 @if($item->status_hipertensi == 'RISIKO TINGGI')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
                                         <i class="fa-solid fa-circle-exclamation mr-1"></i> Risiko Tinggi
+                                    </span>
+                                @elseif($item->status_hipertensi == 'WASPADA')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Waspada
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">

@@ -23,6 +23,7 @@ class DashboardController extends Controller
 
         $totalPredictions = Prediction::count();
         $totalRisikoTinggi = Prediction::where('status_hipertensi', 'RISIKO TINGGI')->count();
+        $totalWaspada = Prediction::where('status_hipertensi', 'WASPADA')->count();
         $totalNormotensi = Prediction::where('status_hipertensi', 'NORMOTENSI')->count();
 
         // Baseline statistics dari dataset rekam medis RSI Kendal (1.553 data)
@@ -73,6 +74,7 @@ class DashboardController extends Controller
             'activeModel',
             'totalPredictions',
             'totalRisikoTinggi',
+            'totalWaspada',
             'totalNormotensi',
             'baselineTotal',
             'baselineHT',
